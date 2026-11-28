@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090609">
+  <title>A Little Heart</title>
+  <style>
+    :root {
+      --night: #090609;
+      --red: #e51b3e;
+      --red-light: #ff4968;
+      --pink: #ffb2c0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      color: #fff1f4;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(110, 0, 28, .19), transparent 54%),
+        var(--night);
+      font-family: Georgia, "Times New Roman", serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 14px 22px;
+      overflow-x: hidden;
+    }
+    .intro { text-align: center; margin-bottom: 24px; }
+    .intro h1 {
+      margin: 0 0 9px;
+      font-size: clamp(1.7rem, 6vw, 2.7rem);
+      font-weight: 400;
+      letter-spacing: .04em;
+      color: #ffe7ed;
+      text-shadow: 0 0 22px rgba(255, 45, 85, .28);
+    }
+    .intro p {
+      margin: 0;
+      color: #c99aa5;
+      font: 13px/1.5 system-ui, sans-serif;
+      letter-spacing: .06em;
+    }
+    .heart {
+      --cell: clamp(37px, 10.2vw, 61px);
+      --gap: clamp(4px, 1.25vw, 9px);
+      display: grid;
+      grid-template-columns: repeat(7, var(--cell));
+      grid-template-rows: repeat(6, var(--cell));
+      gap: var(--gap);
+      margin: 0 auto;
+      position: relative;
+      animation: heart-arrive 1s ease-out both;
+    }
+    .bubble {
+      border: 1px solid rgba(255, 151, 171, .55);
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 25%, #ff657e, #d90e35 58%, #8b0925);
+      color: #fff7f9;
+      box-shadow: 0 0 10px rgba(229, 27, 62, .32), inset 0 1px 7px rgba(255,255,255,.17);
+      width: var(--cell);
+      height: var(--cell);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font: 600 clamp(7px, 1.75vw, 10px)/1.1 system-ui, sans-serif;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bubble:hover, .bubble:focus-visible {
+      transform: scale(1.13);
+      box-shadow: 0 0 20px rgba(255, 38, 80, .7), inset 0 1px 7px rgba(255,255,255,.25);
+      filter: brightness(1.15);
+      outline: none;
+      z-index: 2;
+    }
+    .bubble:active { transform: scale(.96); }
+    .hint {
+      margin-top: 22px;
+      color: #9f7b85;
+      font: 12px system-ui, sans-serif;
+      text-align: center;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(2, 0, 3, .78);
+      backdrop-filter: blur(8px);
+    }
+    .overlay.open { display: flex; }
+    .letter {
+      position: relative;
+      width: min(420px, 100%);
+      padding: 38px 28px 30px;
+      border: 1px solid rgba(255, 95, 128, .35);
+      border-radius: 22px;
+      background: linear-gradient(145deg, #200812, #10070c 70%);
+      box-shadow: 0 0 55px rgba(205, 15, 57, .22);
+      text-align: center;
+      animation: pop .22s ease-out;
+    }
+    .letter .heart-mark { color: var(--red-light); font-size: 25px; margin-bottom: 15px; }
+    .letter blockquote {
+      margin: 0;
+      color: #ffe5eb;
+      font-size: clamp(19px, 5vw, 25px);
+      line-height: 1.55;
+      font-weight: 400;
+    }
+    .letter small {
+      display: block;
+      margin-top: 20px;
+      color: #b98594;
+      font: 11px system-ui, sans-serif;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .close {
+      position: absolute;
+      top: 11px;
+      right: 13px;
+      border: 0;
+      background: transparent;
+      color: #e9a0b0;
+      font: 26px system-ui, sans-serif;
+      cursor: pointer;
+      padding: 5px 10px;
+    }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+    @keyframes heart-arrive { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+    @media (max-width: 360px) {
+      .heart { --cell: 10.4vw; --gap: 1vw; }
+      .intro { margin-bottom: 19px; }
+      .bubble { font-size: 7px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="intro">
+    <h1>A little heart, for you</h1>
+    <p>Every little circle holds a thought of you.</p>
+  </header>
+
+  <main class="heart" id="heart" aria-label="A heart made of romantic notes"></main>
+  <p class="hint">Tap a little red circle to open its note ♡</p>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="quote">
+    <section class="letter">
+      <button class="close" id="close" aria-label="Close note">×</button>
+      <div class="heart-mark">♥</div>
+      <blockquote id="quote"></blockquote>
+      <small>just a little note</small>
+    </section>
+  </div>
+
+  <script>
+    // Each circle's tiny label and full romantic note.
+    const notes = [
+      ["you", "Somehow, every lovely thing reminds me of you."],
+      ["my", "If I could keep one moment, it would be a moment beside you."],
+      ["sun", "You make ordinary days feel quietly golden."],
+      ["♡", "My favorite place is wherever your smile happens."],
+      ["stay", "I hope life gives you a thousand reasons to smile."],
+      ["close", "Even silence feels sweet when I share it with you."],
+      ["to", "You are the softest thought in my busiest day."],
+      ["me", "I never knew a person could feel like a favorite song."],
+      ["always", "If warmth had a name, I think it would sound like yours."],
+      ["little", "The world is loud, but you feel like peace."],
+      ["moments", "I collect the tiny moments that make me think of you."],
+      ["with", "A simple hello from you can brighten my whole day."],
+      ["you", "I like the way my heart gets a little happier around you."],
+      ["♡", "Some people are beautiful; you make beauty feel gentle."],
+      ["dear", "I wish you could see yourself through my eyes."],
+      ["heart", "You have a way of making my favorite memories."],
+      ["♡", "Your happiness will always be a lovely thing to wish for."],
+      ["soft", "I hope someone loves the little details about you."],
+      ["dream", "You turn a passing thought into a place I want to stay."],
+      ["and", "I could listen to your stories a little longer every time."],
+      ["wonder", "There is something magical about being near you."],
+      ["bloom", "May your days be as kind as your heart seems to be."],
+      ["in", "You make the simplest things feel worth remembering."],
+      ["my", "If smiles were stars, yours would light the whole sky."],
+      ["mind", "You cross my mind, and the day feels softer."],
+      ["♡", "I hope you always feel cherished, even on quiet days."],
+      ["sweet", "You are a beautiful little plot twist in my life."],
+      ["thing", "Some feelings don't need grand words—just a small heart."],
+      ["ever", "I like this world a little more because you're in it."],
+      ["♡", "No pressure, no promises—just a warm thought for you."],
+      ["love", "If this heart could speak, it would say: you matter."]
+    ];
+
+    // Positions form the heart: row, column (1-based).
+    const positions = [
+      [1,2],[1,3],[1,5],[1,6],
+      [2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,7],
+      [3,1],[3,2],[3,3],[3,4],[3,5],[3,6],[3,7],
+      [4,2],[4,3],[4,4],[4,5],[4,6],
+      [5,3],[5,4],[5,5],
+      [6,4]
+    ];
+
+    const heart = document.getElementById("heart");
+    const overlay = document.getElementById("overlay");
+    const quote = document.getElementById("quote");
+    const closeButton = document.getElementById("close");
+
+    // Create enough circles to fill the heart; notes repeat only if added later.
+    positions.forEach(([row, col], index) => {
+      const note = notes[index % notes.length];
+      const button = document.createElement("button");
+      button.className = "bubble";
+      button.type = "button";
+      button.style.gridRow = row;
+      button.style.gridColumn = col;
+      button.textContent = note[0];
+      button.setAttribute("aria-label", "Open note: " + note[0]);
+      button.addEventListener("click", () => {
+        quote.textContent = "“" + note[1] + "”";
+        overlay.classList.add("open");
+        closeButton.focus();
+      });
+      heart.appendChild(button);
+    });
+
+    function closeNote() {
+      overlay.classList.remove("open");
+    }
+    closeButton.addEventListener("click", closeNote);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) closeNote();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeNote();
+    });
+  </script>
+</body>
+</html>
